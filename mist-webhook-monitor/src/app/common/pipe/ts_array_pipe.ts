@@ -1,6 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({ name: 'tsarray' })
+@Pipe({
+    name: 'tsarray',
+    standalone: false
+})
 
 export class TsArrayPipe implements PipeTransform {
     transform(tsArray: [{ ts:number, value:any}]) {

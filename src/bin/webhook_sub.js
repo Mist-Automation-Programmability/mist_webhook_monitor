@@ -21,10 +21,9 @@ function _update_and_save_token(mist, db_data, cb) {
         else {
             db_data.apitoken = cloud_apitoken.key;
             db_data.apitoken_id = cloud_apitoken.id;
-            db_data.save((err, new_db_data) => {
-                if (err) cb(err)
-                else cb(null, new_db_data.apitoken)
-            })
+            db_data.save()
+                .then(new_db_data => cb(null, new_db_data.apitoken))
+                .catch(cb);
         }
     })
 }
@@ -81,20 +80,19 @@ function _create_mist_config(mist, org_id, topics, cb) {
  * @param {String} callback(err) 
  *  */
 function _save_socket_info(session_id, org_id, topics, cb) {
-    Session.findOne({ org_id: org_id, session_id: session_id }, (err, db_data) => {
-        if (err) cb("Unable to update session in DB");
-        else if (!db_data) {
+    Session.findOne({ org_id: org_id, session_id: session_id }).then(db_data => {
+        if (!db_data) {
             const new_session = {
                 session_id: session_id,
                 org_id: org_id,
                 topics: topics
             }
-            Session(new_session).save(err => cb(err));
+            return new Session(new_session).save();
         } else {
             db_data.topics = topics;
-            db_data.save(err => cb(err))
+            return db_data.save();
         }
-    })
+    }).then(() => cb()).catch(cb);
 }
 
 /**
@@ -106,11 +104,10 @@ function _save_socket_info(session_id, org_id, topics, cb) {
  * @param {String} callback(err) 
  *  */
 function _init(mist, org_id, topics, cb) {
-    WH.findOne({ org_id: org_id }, (err, db_data) => {
-        if (err) cb(err)
-        else if (db_data) _update_mist_config(mist, org_id, db_data, topics, err => cb(err));
+    WH.findOne({ org_id: org_id }).then(db_data => {
+        if (db_data) _update_mist_config(mist, org_id, db_data, topics, err => cb(err));
         else _create_mist_config(mist, org_id, topics, err => cb(err));
-    })
+    }).catch(cb);
 }
 
 /**

@@ -13,7 +13,7 @@ import { RawDialog } from './dashboard/raw_data/raw.component';
 import { DiagramDialog } from './dashboard/diagram/diagram.component';
 
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule, HttpClientJsonpModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withJsonpSupport, withXhr } from '@angular/common/http';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
@@ -43,48 +43,40 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { NextDayPipe } from './common/pipe/next_day'
 import { TsArrayPipe } from './common/pipe/ts_array_pipe'
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    ErrorDialog,
-    LoginComponent, TwoFactorDialog, LoginDialog,
-    DashboardComponent, ConfigDialog, RawDialog, DiagramDialog,
-    NextDayPipe,
-    TsArrayPipe
-  ],
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    BrowserAnimationsModule,
-    FormsModule,
-    HttpClientModule,
-    HttpClientJsonpModule,
-    ReactiveFormsModule,
-    MatAutocompleteModule,
-    MatButtonModule,
-    MatCheckboxModule,
-    MatCardModule,
-    MatChipsModule,
-    MatDialogModule,
-    MatDividerModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatListModule,
-    MatMenuModule,
-    MatProgressBarModule,
-    MatInputModule,
-    MatSelectModule,
-    MatSnackBarModule,
-    MatSlideToggleModule,
-    MatSortModule,
-    MatTableModule,
-    MatTabsModule,
-    MatPaginatorModule,
-    MatTooltipModule,
-    MatToolbarModule,
-    MatProgressSpinnerModule
-  ],
-  providers: [],
-  bootstrap: [AppComponent]
-})
+@NgModule({ declarations: [
+        AppComponent,
+        ErrorDialog,
+        LoginComponent, TwoFactorDialog, LoginDialog,
+        DashboardComponent, ConfigDialog, RawDialog, DiagramDialog,
+        NextDayPipe,
+        TsArrayPipe
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
+        AppRoutingModule,
+        BrowserAnimationsModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MatAutocompleteModule,
+        MatButtonModule,
+        MatCheckboxModule,
+        MatCardModule,
+        MatChipsModule,
+        MatDialogModule,
+        MatDividerModule,
+        MatFormFieldModule,
+        MatIconModule,
+        MatListModule,
+        MatMenuModule,
+        MatProgressBarModule,
+        MatInputModule,
+        MatSelectModule,
+        MatSnackBarModule,
+        MatSlideToggleModule,
+        MatSortModule,
+        MatTableModule,
+        MatTabsModule,
+        MatPaginatorModule,
+        MatTooltipModule,
+        MatToolbarModule,
+        MatProgressSpinnerModule], providers: [provideHttpClient(withXhr(), withInterceptorsFromDi(), withJsonpSupport())] })
 export class AppModule { }

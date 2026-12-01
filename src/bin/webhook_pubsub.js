@@ -20,9 +20,8 @@ class WebhookPubSub {
      * @param {Array, Array} cb - send back the orgs and topics the browser previously subribed
      */
     check_saved_session(session_id, socket_id, socket, cb) {
-        Session.find({ session_id: session_id, }, (err, db_sessions) => {
-            if (err) console.log("unable to find saved session in the DB for socket " + session_id);
-            else if (db_sessions) {
+        Session.find({ session_id: session_id }).then(db_sessions => {
+            if (db_sessions) {
                 var org_ids = [];
                 var topics = [];
 
@@ -41,9 +40,12 @@ class WebhookPubSub {
 
                     })
                 })
-                cb(org_ids, topics)
+                cb(null, org_ids, topics)
             }
-        })
+        }).catch(err => {
+            console.log("unable to find saved session in the DB for socket " + session_id, err);
+            cb(err);
+        });
     }
 
     opened(socket_id) {

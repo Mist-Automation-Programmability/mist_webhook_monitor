@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const mist_login = require("../bin/mist_login");
-const uuid = require('uuid');
+const { randomUUID } = require('node:crypto');
 
 function get_sid(req) {
-    if (!req.session.session_id) req.session.session_id = uuid.v4();
+    if (!req.session.session_id) req.session.session_id = randomUUID();
     return req.session.session_id;
 }
 

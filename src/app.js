@@ -2,7 +2,6 @@ const express = require('express');
 const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const session = require('express-session');
-const rateLimit = require('express-rate-limit')
 const path = require('path');
 const MongoDBStore = require('connect-mongodb-session')(session);
 const WebhookPubSub = require("./bin/webhook_pubsub")
@@ -43,7 +42,7 @@ try {
         NODE_HTTPS_KEY: env.NODE_HTTPS_KEY || null,
 
         NODE_WEBHOOK_HOSTNAME: env.NODE_WEBHOOK_HOSTNAME || null,
-        NODE_WEBHOOK_PORT: env.NODE_WEBHOOK_NAME || null,
+        NODE_WEBHOOK_PORT: env.NODE_WEBHOOK_PORT || null,
         NODE_WEBHOOK_NAME: env.NODE_WEBHOOK_NAME || "webhook.mist-lab.fr",
         NODE_WEBHOOK_HTTPS: stringToBool(env.NODE_WEBHOOK_HTTPS, false),
         NODE_WEBHOOK_CERT_CHECK: stringToBool(env.NODE_WEBHOOK_CERT_CHECK, false),
@@ -92,7 +91,7 @@ global.appPath = path.dirname(require.main.filename).replace(new RegExp('/bin$')
  ================================================================*/
 // configure mongo database
 var mongoose = require('mongoose');
-mongoose.Promise = require('bluebird');
+mongoose.set('strictQuery', false);
 // retrieve mongodb parameters from config file
 const db = mongoose.connection;
 
@@ -103,8 +102,20 @@ db.once('open', function() {
 
 // connect to mongodb
 var mongo_host = global.CONFIG.MONGO_HOST
-if (global.CONFIG.MONGO_USER && global.CONFIG.MONGO_PASSWORD) mongo_host = global.CONFIG.MONGO_USER + ":" + encodeURI(global.CONFIG.MONGO_PASSWORD) + "@" + mongo_host
-mongoose.connect('mongodb://' + mongo_host + '/' + global.CONFIG.MONGO_DB + "?authSource=admin", { useNewUrlParser: true, useUnifiedTopology: true });
+if (!mongo_host) {
+    console.error("\x1b[31mERROR\x1b[0m: MONGO_HOST is not configured");
+    process.exit(1);
+}
+if (global.CONFIG.MONGO_USER && global.CONFIG.MONGO_PASSWORD) {
+    mongo_host = encodeURIComponent(global.CONFIG.MONGO_USER) + ":" + encodeURIComponent(global.CONFIG.MONGO_PASSWORD) + "@" + mongo_host
+}
+mongoose.connect('mongodb://' + mongo_host + '/' + global.CONFIG.MONGO_DB + "?authSource=admin", {
+    serverSelectionTimeoutMS: 10000
+}).catch((err) => {
+    console.error("\x1b[31mERROR\x1b[0m: unable to connect to mongoDB on " + global.CONFIG.MONGO_HOST + " server");
+    console.error(err);
+    process.exit(1);
+});
 
 /*================================================================
  EXPRESS
@@ -125,15 +136,6 @@ app.use(morgan('\x1b[32minfo\x1b[0m: :remote-addr - :remote-user [:date[clf]] ":
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'pug');
 
-
-//============RATE LIMITER==============
-// const limiter = rateLimit({
-//     windowMs: 15 * 60 * 1000, // 15 minutes
-//     max: 100, // Limit each IP to 100 requests per `window` (here, per 15 minutes)
-//     standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
-//     legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-// });
-// app.use(limiter);
 
 // configure session
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
@@ -176,7 +178,7 @@ const webhook_collector = require('./routes/webhook');
 app.use('/wh-collector/', webhook_collector);
 
 //Otherwise
-app.get('*', (req, res) => {
+app.get('/{*path}', (req, res) => {
     if (req.session) res.sendFile(global.appPath + '/views/index.html');
     else res.redirect("/");
 });

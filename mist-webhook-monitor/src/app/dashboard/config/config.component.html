@@ -1,135 +1,151 @@
 <mat-card-content class="flex column">
-    <div class="flex row center-start note">
-        <h3 style="margin: 0">NOTE</h3>
-        <ul style="font-size: 13px;background-color: #005c95;color: white;padding: 1em;border-radius: 5px;">
-            <li style="margin-left: 0;">This App is automatically configuring the Webhook in the Mist Org if needed.
-            </li>
-            <li style="margin-left: 0;">Only the topics configured with this App will be processed, <span
-                    style="text-decoration: underline;">all the other messages will be discared</span>. Some topics are
-                not supported by purpose.</li>
-        </ul>
-    </div>
+  <div class="flex row center-start note">
+    <h3 style="margin: 0">NOTE</h3>
+    <ul style="font-size: 13px;background-color: #005c95;color: white;padding: 1em;border-radius: 5px;">
+      <li style="margin-left: 0;">This App is automatically configuring the Webhook in the Mist Org if needed.
+      </li>
+      <li style="margin-left: 0;">Only the topics configured with this App will be processed, <span
+      style="text-decoration: underline;">all the other messages will be discared</span>. Some topics are
+    not supported by purpose.</li>
+  </ul>
+</div>
 
-    <div class="flex row center-start">
-        <h3 style="margin: 0;">GENERAL</h3>
-        <div style="margin-left: 2em">
-            <mat-form-field appearance="outline" style="margin-bottom: -1.5em;">
-                <mat-label>Max Events in Memory</mat-label>
-                <input type="number" matInput [(ngModel)]="maxItems" cdkFocusInitial min="0" placeholder="10000">
-            </mat-form-field>
-        </div>
-    </div>
+<div class="flex row center-start">
+  <h3 style="margin: 0;">GENERAL</h3>
+  <div style="margin-left: 2em">
+    <mat-form-field appearance="outline" style="margin-bottom: -1.5em;">
+      <mat-label>Max Events in Memory</mat-label>
+      <input type="number" matInput [(ngModel)]="maxItems" cdkFocusInitial min="0" placeholder="10000">
+    </mat-form-field>
+  </div>
+</div>
 
-    <div style="margin: 1em 3em">
-        <mat-divider></mat-divider>
-    </div>
+<div style="margin: 1em 3em">
+  <mat-divider></mat-divider>
+</div>
 
-    <div class="flex row start-center" style="margin-top: 16px">
-        <h3>TOPICS</h3>
+<div class="flex row start-center" style="margin-top: 16px">
+  <h3>TOPICS</h3>
 
-        <div class="flex row start-spacebetween" style="margin:0 0 16px; flex: auto">
-            <div *ngFor="let topic of topics | keyvalue" style="margin: 0 2em;">
+  <div class="flex row start-spacebetween" style="margin:0 0 16px; flex: auto">
+    @for (topic of topics | keyvalue; track topic) {
+      <div style="margin: 0 2em;">
+        <mat-slide-toggle [checked]="topic.value" (change)="updateTopic(topic.key, $event)">
+          {{topic.key}}
+        </mat-slide-toggle>
+      </div>
+    }
+  </div>
+</div>
 
-                <mat-slide-toggle [checked]="topic.value" (change)="updateTopic(topic.key, $event)">
-                    {{topic.key}}
-                </mat-slide-toggle>
+<div style="margin: 1em 3em">
+  <mat-divider></mat-divider>
+</div>
 
-            </div>
-        </div>
-    </div>
+<div class="flex row start-center" style="margin-top: 16px">
+  <h3>ORGS</h3>
+  <div class="flex row start-spacearound" style="margin:0 0 16px 2em; flex: auto">
+    <div class="flex column">
+      <h4>Available Orgs <span style="font-size: small; font-weight: 100; color: gray;">(Super Admin access
+      required)</span></h4>
 
-    <div style="margin: 1em 3em">
-        <mat-divider></mat-divider>
-    </div>
+      <mat-form-field appearance="fill"
+        style="width: 350px; margin: -1em 0 -1.4em; border-left: 1px solid lightgray; border-right: 1px solid lightgray; border-top: 1px solid lightgray; border-radius: 5px 5px 0 0;">
+        <mat-label>Search Org</mat-label>
+        <input matInput [(ngModel)]="search_available_orgs">
+        @if (search_available_orgs) {
+          <button matSuffix mat-icon-button aria-label="Clear"
+            (click)="search_available_orgs=''">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
 
-    <div class="flex row start-center" style="margin-top: 16px">
-        <h3>ORGS</h3>
-        <div class="flex row start-spacearound" style="margin:0 0 16px 2em; flex: auto">
-            <div class="flex column">
-                <h4>Available Orgs <span style="font-size: small; font-weight: 100; color: gray;">(Super Admin access
-                        required)</span></h4>
-
-                <mat-form-field appearance="fill"
-                    style="width: 350px; margin: -1em 0 -1.4em; border-left: 1px solid lightgray; border-right: 1px solid lightgray; border-top: 1px solid lightgray; border-radius: 5px 5px 0 0;">
-                    <mat-label>Search Org</mat-label>
-                    <input matInput [(ngModel)]="search_available_orgs">
-                    <button *ngIf="search_available_orgs" matSuffix mat-icon-button aria-label="Clear"
-                        (click)="search_available_orgs=''">
-                        <mat-icon>close</mat-icon>
-                    </button>
-                </mat-form-field>
-
-                <div
-                    style="height: 400px; width: 350px; overflow-y: auto; overflow-x:clip; border: 1px solid lightgray; border-radius: 0 0 5px 5px;">
-                    <mat-list *ngIf="orgs_available.length > 0">
-                        <div *ngFor="let org of orgs_available" class="orgs" (click)="addOneOrg(org)"
-                            style="justify-content: space-between;">
-                            <mat-list-item
-                                *ngIf="org.name.toLowerCase().indexOf(search_available_orgs.toLowerCase()) >= 0"
-                                class="flex row center-spacebetween" style="width: 100%;">
-                                <div class="flex row center-spacebetween">
-                                    <div style="flex: auto; font-size: small;">
-                                        {{org.name}}
-                                    </div>
-                                    <span class="material-icons">
-                                        arrow_forward
-                                    </span>
-                                </div>
-                            </mat-list-item>
-                        </div>
-
-                    </mat-list>
-                    <div *ngIf="orgs_available.length == 0 && orgs_activated.length == 0" class="flex row center-center"
-                        style="height: 100%; color: gray">
-                        You need Super Admin access to use this app
+      <div
+        style="height: 400px; width: 350px; overflow-y: auto; overflow-x:clip; border: 1px solid lightgray; border-radius: 0 0 5px 5px;">
+        @if (orgs_available.length > 0) {
+          <mat-list>
+            @for (org of orgs_available; track org) {
+              <div class="orgs" (click)="addOneOrg(org)"
+                style="justify-content: space-between;">
+                @if (org.name.toLowerCase().indexOf(search_available_orgs.toLowerCase()) >= 0) {
+                  <mat-list-item
+                    class="flex row center-spacebetween" style="width: 100%;">
+                    <div class="flex row center-spacebetween">
+                      <div style="flex: auto; font-size: small;">
+                        {{org.name}}
+                      </div>
+                      <span class="material-icons">
+                        arrow_forward
+                      </span>
                     </div>
-                </div>
-            </div>
-            <div class="flex column">
-                <h4>Selected Orgs</h4>
-                <mat-form-field appearance="fill"
-                    style="width: 350px; margin: -1em 0 -1.4em; border-left: 1px solid lightgray; border-right: 1px solid lightgray; border-top: 1px solid lightgray; border-radius: 5px 5px 0 0;">
-                    <mat-label>Search Org</mat-label>
-                    <input matInput [(ngModel)]="search_activated_orgs">
-                    <button *ngIf="search_activated_orgs" matSuffix mat-icon-button aria-label="Clear"
-                        (click)="search_activated_orgs=''">
-                        <mat-icon>close</mat-icon>
-                    </button>
-                </mat-form-field>
-
-                <div
-                    style="height: 400px; width: 350px; overflow-y: auto; overflow-x:clip; border: 1px solid lightgray; border-radius: 0 0 5px 5px;">
-                    <mat-list *ngIf="orgs_activated.length > 0">
-                        <div *ngFor="let org of orgs_activated" class="orgs" (click)="deleteOneOrg(org)">
-                            <mat-list-item
-                                *ngIf="org.name.toLowerCase().indexOf(search_activated_orgs.toLowerCase()) >= 0"
-                                class="flex row center-spacebetween" style="width: 100%;">
-                                <div class="flex row center-spacebetween">
-                                <span class="material-icons">
-                                    arrow_backward
-                                </span>
-                                <div style="flex: auto; text-align: end; font-size: small;">
-                                    {{org.name}}
-                                </div>
-                                </div>
-                            </mat-list-item>
-                        </div>
-
-                    </mat-list>
-                    <div *ngIf="orgs_activated.length == 0" class="flex row center-center"
-                        style="height: 100%; color: gray">
-                        No Org Selected
-                    </div>
-                </div>
-            </div>
-        </div>
+                  </mat-list-item>
+                }
+              </div>
+            }
+          </mat-list>
+        }
+        @if (orgs_available.length == 0 && orgs_activated.length == 0) {
+          <div class="flex row center-center"
+            style="height: 100%; color: gray">
+            You need Super Admin access to use this app
+          </div>
+        }
+      </div>
     </div>
-    <mat-card-actions>
-        <button mat-stroked-button color="primary" (click)="cancel()" style="margin: 1em 1em 0">
-            Cancel
-        </button>
-        <button mat-raised-button color="primary" (click)="save()" style="margin: 1em 1em 0">
-            Save
-        </button>
-    </mat-card-actions>
+    <div class="flex column">
+      <h4>Selected Orgs</h4>
+      <mat-form-field appearance="fill"
+        style="width: 350px; margin: -1em 0 -1.4em; border-left: 1px solid lightgray; border-right: 1px solid lightgray; border-top: 1px solid lightgray; border-radius: 5px 5px 0 0;">
+        <mat-label>Search Org</mat-label>
+        <input matInput [(ngModel)]="search_activated_orgs">
+        @if (search_activated_orgs) {
+          <button matSuffix mat-icon-button aria-label="Clear"
+            (click)="search_activated_orgs=''">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <div
+        style="height: 400px; width: 350px; overflow-y: auto; overflow-x:clip; border: 1px solid lightgray; border-radius: 0 0 5px 5px;">
+        @if (orgs_activated.length > 0) {
+          <mat-list>
+            @for (org of orgs_activated; track org) {
+              <div class="orgs" (click)="deleteOneOrg(org)">
+                @if (org.name.toLowerCase().indexOf(search_activated_orgs.toLowerCase()) >= 0) {
+                  <mat-list-item
+                    class="flex row center-spacebetween" style="width: 100%;">
+                    <div class="flex row center-spacebetween">
+                      <span class="material-icons">
+                        arrow_backward
+                      </span>
+                      <div style="flex: auto; text-align: end; font-size: small;">
+                        {{org.name}}
+                      </div>
+                    </div>
+                  </mat-list-item>
+                }
+              </div>
+            }
+          </mat-list>
+        }
+        @if (orgs_activated.length == 0) {
+          <div class="flex row center-center"
+            style="height: 100%; color: gray">
+            No Org Selected
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+<mat-card-actions>
+  <button mat-stroked-button color="primary" (click)="cancel()" style="margin: 1em 1em 0">
+    Cancel
+  </button>
+  <button mat-raised-button color="primary" (click)="save()" style="margin: 1em 1em 0">
+    Save
+  </button>
+</mat-card-actions>
 </mat-card-content>

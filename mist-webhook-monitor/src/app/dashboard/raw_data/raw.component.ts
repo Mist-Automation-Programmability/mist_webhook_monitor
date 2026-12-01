@@ -1,11 +1,13 @@
-import { Component, Inject, ViewEncapsulation } from '@angular/core';
+import { Component, Inject, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 @Component({
-  selector: 'app-raw',
-  templateUrl: './raw.component.html',
-  styleUrls: ['./../dashboard.component.scss', './raw.component.scss'],
-  encapsulation: ViewEncapsulation.None,
+    selector: 'app-raw',
+    templateUrl: './raw.component.html',
+    styleUrls: ['./../dashboard.component.scss', './raw.component.scss'],
+    encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class RawDialog {
   indent: number = 4;

@@ -1,6 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({ name: 'nextday' })
+@Pipe({
+    name: 'nextday',
+    standalone: false
+})
 
 export class NextDayPipe implements PipeTransform {
     transform(account: any) {

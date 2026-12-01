@@ -26,16 +26,13 @@ module.exports.update_topics = function(mist, org_id, db_data, topics, cb) {
     Webhook.update(mist, org_id, db_data.webhook_id, topics, (err) => {
         if (err && err.code == 404) {
             this.create_webhook(mist, { key: db_data.apitoken, id: db_data.apitoken_id }, org_id, topics, (err) => {
-                WH.deleteOne({ _id: db_data._id }, err => console.log(err));
+                WH.deleteOne({ _id: db_data._id }).catch(err => console.log(err));
                 cb(err)
             })
         } else if (err) cb(err)
         else {
             db_data.topics = topics
-            db_data.save((err) => {
-                if (err) cb(err)
-                else cb(null)
-            })
+            db_data.save().then(() => cb(null)).catch(cb);
         }
     })
 }
@@ -55,10 +52,7 @@ module.exports.create_webhook = function(mist, cloud_apitoken, org_id, topics, c
                 secret: webhook.secret,
                 topics: topics
             }
-            WH(data).save((err) => {
-                if (err) cb(err)
-                else cb(null)
-            })
+            new WH(data).save().then(() => cb(null)).catch(cb);
         }
     })
 }

@@ -3,7 +3,7 @@ const map = new Map();
 const subscribe = require("./webhook_sub");
 const unsubscribe = require("./webhook_unsub");
 const Session = require('../bin/models/session');
-const uuid = require('uuid');
+const { randomUUID } = require('node:crypto');
 const PubSubManager = require('../app').PubSubManager;
 
 function send(ws, message) {
@@ -27,7 +27,7 @@ function _is_authorized(org_id, privileges) {
 
 function connection(ws, req) {
 
-    const socket_id = uuid.v4();
+    const socket_id = randomUUID();
 
     if (req.session.session_id == undefined) {
         console.log("no associated session found. Sending close message to endpoint.")
@@ -46,8 +46,9 @@ function connection(ws, req) {
         switch (json_message.action) {
 
             case "reconnect":
-                PubSubManager.check_saved_session(req.session.session_id, socket_id, ws, (org_ids, topics) => {
-                    send(ws, { "action": "reconnect", "result": "success", "org_ids": org_ids, "topics": topics })
+                PubSubManager.check_saved_session(req.session.session_id, socket_id, ws, (err, org_ids, topics) => {
+                    if (err) send(ws, { "action": "reconnect", "result": "error", "message": "Unable to retrieve saved session" });
+                    else send(ws, { "action": "reconnect", "result": "success", "org_ids": org_ids, "topics": topics })
                 });
                 break;
 
@@ -55,18 +56,15 @@ function connection(ws, req) {
                 req.session.touch();
                 req.session.save();
                 send(ws, { "action": "ping", "result": "pong", "session_id": req.session.session_id });
-                Session.updateOne({ session_id: req.session.session_id }, { last_ping: Date.now() }, (err) => {
-                    if (err) console.log(err);
-                });
+                Session.updateOne({ session_id: req.session.session_id }, { last_ping: Date.now() })
+                    .catch(err => console.log(err));
                 break;
 
             case "subscribe":
                 if (!json_message.org_ids) send(ws, { "action": "subscribe", "result": "error", "message": "org_ids is missing" });
                 else if (!json_message.topics) send(ws, { "action": "subscribe", "result": "error", "message": "topics is missing" });
                 else {
-                    Session.find({ session_id: req.session.session_id }, (err, db_sessions) => {
-                        if (err) cb("Unable to retrieve sessions information from the DB")
-                        else {
+                    Session.find({ session_id: req.session.session_id }).then(db_sessions => {
                             var current_org_ids = [];
                             var current_topics = [];
                             db_sessions.forEach(db_session => {
@@ -108,7 +106,7 @@ function connection(ws, req) {
                                                 PubSubManager.subscribe(socket_id, ws, org_id, topics_to_sub);
                                                 send(ws, { "action": "subscribe", "result": "successn", "message": "Mist configuration updated" })
                                             }
-                                        })
+                                        });
 
 
                                 // If orgs where removed, unsub
@@ -137,11 +135,13 @@ function connection(ws, req) {
                                                 PubSubManager.subscribe(socket_id, ws, org_id, json_message.topics);
                                                 send(ws, { "action": "subscribe", "result": "success", "message": "Mist configuration updated" })
                                             }
-                                        })
+                                        });
 
                             }
-                        }
-                    })
+                    }).catch(err => {
+                        console.log("Unable to retrieve sessions information from the DB", err);
+                        send(ws, { "action": "subscribe", "result": "error", "message": "Unable to retrieve sessions information from the DB" });
+                    });
                 }
                 break;
 
